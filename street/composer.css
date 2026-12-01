@@ -19,10 +19,13 @@
   appearance: none; width: 40px; height: 40px; border: 0; background: transparent;
   color: inherit; font: 300 29px/1 sans-serif; padding: 0; cursor: pointer;
 }
-#device-photo {
-  border: 0; border-radius: 6px; padding: 0 12px; min-height: 36px;
-  background: #ffdf18; color: #17170e; font-size: 13px; line-height: 1.2; font-family: inherit; font-weight: 750; cursor: pointer;
+#photo-options { padding: 46px 5px 5px; }
+#photo-options button {
+  display: block; width: 100%; min-height: 46px; border: 0; border-radius: 6px;
+  background: #ffdf18; color: #17170e; font-family: inherit;
+  font-size: 15px; font-weight: 700; cursor: pointer;
 }
+#photo-options button + button { margin-top: 6px; background: #fff; }
 #publish {
   position: absolute; right: 0; bottom: calc(100% + 8px);
   width: 44px; height: 44px; color: #47796e;
@@ -66,15 +69,15 @@
 #photo-slot.has-photo .camera-icon { visibility: hidden; }
 #photo-slot:focus-visible { outline: 5px solid #ff117a; outline-offset: -6px; }
 .editor-message { position: absolute; bottom: 0; margin: 0; padding: 6px 8px; background: #191919; color: white; font-size: 12px; }
-#camera { width: min(340px, 92vw, 62dvh); max-height: 96dvh; overflow: hidden; padding: 7px; }
-.camera-preview { width: 100%; aspect-ratio: 261/366; background: #151513; }
+#camera { width: min(340px, 92vw, 62dvh); max-height: 96dvh; overflow: auto; padding: 7px; }
+.camera-preview { position: relative; width: 100%; aspect-ratio: 261/366; background: #151513; }
 .camera-preview video { width: 100%; height: 100%; display: block; object-fit: cover; transform: scaleX(-1); }
-#camera .close-editor { position: absolute; left: 13px; top: 13px; border-radius: 50%; background: #131310aa; color: white; }
+#camera .close-editor { z-index: 1; position: absolute; left: 13px; top: 13px; border-radius: 50%; background: #131310aa; color: white; }
 .camera-controls {
   position: absolute; bottom: 7px; left: 7px; right: 7px; display: grid; justify-items: center; gap: 8px; color: #fff;
   padding: 20px 12px; background: linear-gradient(transparent,#111b); text-align: center;
 }
-#camera-message { margin: 0; font-size: 13px; line-height: 1.45; }
+#camera-message { margin: 6px; font-size: 13px; line-height: 1.45; }
 #camera-message:empty { display: none; }
 #shutter { height: 56px; width: 56px; padding: 0; background: #fff; border: 4px solid #272620; outline: 2px solid #fff; border-radius: 50%; cursor: pointer; }
 #shutter:disabled { opacity: .45; }

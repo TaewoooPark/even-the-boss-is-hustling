@@ -4,6 +4,8 @@
   const editor=$("composer"), camera=$("camera"), paper=$("stock"), portraitButton=$("photo-slot");
   const board=$("artboard"), sheet=$("sheet-window"), publish=$("publish");
   const video=camera.querySelector("video"), shutter=$("shutter"), file=$("photo-file");
+  const options=$("photo-options"), preview=camera.querySelector(".camera-preview"), captureFile=$("capture-file");
+  let deviceCapture=false;
   const inputs=new Map();
   let faceImage=null, layouts={}, active=null, stream=null, cameraRequest=0, working=false, ready=false;
   let pendingFrame=0;
@@ -84,41 +86,49 @@
   function usePhoto(img) {
     faceImage=img;
     portraitButton.classList.add("has-photo");
-    portraitButton.setAttribute("aria-label","정면 사진 다시 찍기");
+    portraitButton.setAttribute("aria-label","전단지 사진 변경");
     message(); repaint();
   }
-  function cameraFallback(text) {
-    stopCamera(); $("camera-message").textContent=text;
-    shutter.hidden=true; $("device-photo").hidden=false;
+  function showOptions(text="") {
+    preview.hidden=true; options.hidden=false; options.inert=false;
+    $("camera-message").textContent=text;
   }
-  portraitButton.addEventListener("click",async()=>{
+  function cameraFallback(text) {
+    stopCamera(); deviceCapture=true; showOptions(text);
+    $("take-photo").focus({preventScroll:true});
+  }
+  portraitButton.addEventListener("click",()=>{
     if (working || camera.open) return;
-    camera.showModal();
+    deviceCapture=false; showOptions(); camera.showModal();
+  });
+  $("choose-photo").addEventListener("click",()=>file.click());
+  $("take-photo").addEventListener("click",async()=>{
+    if (deviceCapture || !navigator.mediaDevices?.getUserMedia) {
+      captureFile.click(); return;
+    }
+    options.hidden=true; preview.hidden=false;
     $("camera-message").textContent="카메라를 여는 중…";
-    shutter.hidden=false; shutter.disabled=true; $("device-photo").hidden=true;
+    shutter.disabled=true;
     const token=++cameraRequest;
     try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        cameraFallback("이 브라우저에서는 기기 카메라로 촬영할 수 있어요."); return;
-      }
       const media=await navigator.mediaDevices.getUserMedia({
         video:{facingMode:{ideal:"user"},width:{ideal:720},height:{ideal:960}}, audio:false
       });
       if (!camera.open || token!==cameraRequest || document.hidden) {
         media.getTracks().forEach(track=>track.stop());
-        if (document.hidden && camera.open) camera.close();
+        if (document.hidden && camera.open && token===cameraRequest) camera.close();
         return;
       }
       stream=media; video.srcObject=media; await video.play();
       if (token!==cameraRequest) return;
-      $("camera-message").textContent=""; shutter.disabled=false;
+      $("camera-message").textContent=""; shutter.disabled=false; shutter.focus({preventScroll:true});
       const [track]=media.getVideoTracks();
       track?.addEventListener("ended",()=>{
         if (camera.open && token===cameraRequest) cameraFallback("카메라 연결이 끊겼어요.");
       },{once:true});
     } catch(error) {
       if (token===cameraRequest && camera.open) {
-        cameraFallback(error.name==="NotAllowedError" ? "카메라 권한을 허용하거나 기기에서 사진을 선택해 주세요." : "사용할 수 있는 카메라가 없어요. 기기에서 사진을 선택해 주세요.");
+        cameraFallback(error.name==="NotAllowedError" ? "카메라 권한이 꺼져 있어요. 촬영을 다시 누르면 기기 카메라를 요청합니다." : "카메라 미리보기를 열 수 없어요. 기기로 촬영하거나 사진을 선택해 주세요.");
       }
     }
   });
@@ -128,18 +138,28 @@
   });
   camera.querySelector(".close-editor").addEventListener("click",()=>camera.close());
   camera.addEventListener("close",()=>{ stopCamera(); if (editor.open) portraitButton.focus({preventScroll:true}); });
-  $("device-photo").addEventListener("click",()=>file.click());
-  file.addEventListener("change",async()=>{
-    const selected=file.files[0]; file.value="";
-    if (!selected) return;
-    const token=cameraRequest, url=URL.createObjectURL(selected);
+  async function readPhoto(event) {
+    const input=event.currentTarget, selected=input.files[0];
+    input.value="";
+    if (!selected || !camera.open) return;
+    const token=++cameraRequest, url=URL.createObjectURL(selected);
+    options.inert=true;
+    $("camera-message").textContent="사진을 불러오는 중…";
     try {
       const img=await flyerPrint.load(url);
       if (token!==cameraRequest || !camera.open) return;
       usePhoto(flyerPrint.printPhoto(img)); camera.close();
-    } catch { $("camera-message").textContent="사진을 읽지 못했어요. 다른 사진을 선택해 주세요."; }
-    finally { URL.revokeObjectURL(url); }
-  });
+    } catch {
+      if (token===cameraRequest && camera.open) {
+        $("camera-message").textContent="사진을 읽지 못했어요. JPEG 또는 PNG 사진을 선택해 주세요.";
+      }
+    } finally {
+      URL.revokeObjectURL(url);
+      if (token===cameraRequest) options.inert=false;
+    }
+  }
+  file.addEventListener("change",readPhoto);
+  captureFile.addEventListener("change",readPhoto);
   document.addEventListener("visibilitychange",()=>{
     if (document.hidden && stream && camera.open) camera.close();
   });
@@ -164,7 +184,7 @@
       document.dispatchEvent(new CustomEvent("personal-flyer",{detail:person}));
       for(const el of inputs.values()) el.value="";
       faceImage=null; portraitButton.classList.remove("has-photo");
-      portraitButton.setAttribute("aria-label","전면 카메라로 사진 찍기");
+      portraitButton.setAttribute("aria-label","전단지 사진 추가");
       editor.close();
     } catch { message("전단지를 만들지 못했어요. 입력 내용은 그대로 있으니 다시 시도해 주세요."); }
     finally { working=false; publish.disabled=false; editor.removeAttribute("aria-busy"); }

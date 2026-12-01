@@ -32,22 +32,28 @@
     <div id="sheet-window">
       <div id="artboard">
         <canvas id="stock" width="800" height="1040" aria-hidden="true"></canvas>
-        <button id="photo-slot" type="button" aria-label="전면 카메라로 사진 찍기">
+        <button id="photo-slot" type="button" aria-label="전단지 사진 추가" aria-haspopup="dialog">
           <span class="camera-icon" aria-hidden="true"></span>
         </button>
       </div>
     </div>
     <p class="editor-message" id="editor-message" role="status" hidden></p>
   </dialog>
-  <dialog id="camera" class="neo-box" aria-label="정면 사진 촬영">
-    <div class="camera-preview"><video playsinline muted autoplay></video></div>
-    <button type="button" class="close-editor" aria-label="촬영 닫기">×</button>
-    <div class="camera-controls">
-      <p id="camera-message" role="status"></p>
-      <button id="shutter" type="button" aria-label="정면 사진 촬영" disabled></button>
-      <button type="button" id="device-photo" hidden>기기 카메라·사진 열기</button>
-      <input type="file" id="photo-file" accept="image/*" capture="user" hidden>
+  <dialog id="camera" class="neo-box" aria-label="전단지 사진">
+    <button type="button" class="close-editor" aria-label="사진 메뉴 닫기">×</button>
+    <div id="photo-options">
+      <button type="button" id="take-photo" autofocus>촬영</button>
+      <button type="button" id="choose-photo">갤러리에서 가져오기</button>
     </div>
+    <div class="camera-preview" hidden>
+      <video playsinline muted autoplay></video>
+      <div class="camera-controls">
+        <button id="shutter" type="button" aria-label="정면 사진 촬영" disabled></button>
+      </div>
+    </div>
+    <p id="camera-message" role="status"></p>
+    <input type="file" id="photo-file" accept="image/*" hidden>
+    <input type="file" id="capture-file" accept="image/*" capture="user" hidden>
   </dialog>
 </body>
 </html>
