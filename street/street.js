@@ -23,8 +23,8 @@
   const imagePath = (person, full = false) =>
     person.image || ((full ? "../assets/ceos/" : "thumbs/") + person.id + ".webp");
 
-  let width, height, zoom, layer = 1000, gesture, inspected;
-  let frame = 0, lastFrame = 0, cameraDirty = false;
+  let width, height, zoom, lastRange, layer = 1000, gesture, inspected;
+  let frame = 0, lastFrame = 0;
   let panVX = 0, panVY = 0;
 
   function rngFor(x, y) {
@@ -104,7 +104,11 @@
     el.setAttribute("aria-haspopup", "dialog");
     el.style.width = c.size + "px";
     el.style.zIndex = c.z;
-    el.style.backgroundImage = 'url("' + imagePath(c.person) + '")';
+    const img = new Image();
+    img.alt = "";
+    img.draggable = false;
+    img.src = imagePath(c.person);
+    el.append(img);
     c.el = el;
     byElement.set(el, c);
     paintCard(c);
@@ -134,12 +138,12 @@
     mount(c);
   }
 
-  function coverView(force) {
+  function coverView() {
     const dx = width / (2*zoom) + 152, dy = height / (2*zoom) + 152;
     const left = Math.floor((camera.x-dx)/spacing)-1, right = Math.ceil((camera.x+dx)/spacing);
     const top = Math.floor((camera.y-dy)/spacing), bottom = Math.ceil((camera.y+dy)/spacing);
     const range = [left,right,top,bottom].join("/");
-    if (!force && range === lastCells) return false;
+    if (range === lastCells) return;
     lastCells = range;
     for (const [key,c] of bottomSheets) {
       const { column, row } = c.slot;
@@ -152,7 +156,6 @@
         if (!bottomSheets.has(column + "," + row)) mountBottomSheet(column,row);
       }
     }
-    return true;
   }
 
   function peel(c) {
@@ -164,30 +167,28 @@
     trim(c.tile);
   }
 
-  function placeCamera(force = false) {
-    cameraDirty = false;
+  function placeCamera() {
     papers.style.transform = 'translate(' + (width/2 - camera.x*zoom) + 'px,' + (height/2 - camera.y*zoom) + 'px) scale(' + zoom + ')';
-    if (!coverView(force)) return;
-    // Reconcile at cell boundaries, keeping one extra cell beyond rotated sheet edges.
-    const dx = width / (2*zoom) + 275, dy = height / (2*zoom) + 275;
+    coverView();
+    const dx = width / (2*zoom) + 165, dy = height / (2*zoom) + 165;
     const bounds = [tileAt(camera.x-dx), tileAt(camera.x+dx), tileAt(camera.y-dy), tileAt(camera.y+dy)];
+    const range = bounds.join("/");
+    if (range === lastRange) return;
+    lastRange = range;
     const needed = new Set();
     for (let x = bounds[0]; x <= bounds[1]; x++) {
       for (let y = bounds[2]; y <= bounds[3]; y++) needed.add(tileFor(x, y));
     }
     for (const t of active) {
       if (needed.has(t)) continue;
-      for (const c of t.cards) {
-        if (c.el && c !== gesture?.card) unmount(c);
-      }
+      for (const c of t.cards) unmount(c);
       active.delete(t);
     }
     for (const t of needed) {
       t.seen = performance.now();
-      active.add(t);
-      for (const c of t.cards) {
-        if (Math.abs(c.x-camera.x) <= dx && Math.abs(c.y-camera.y) <= dy) mount(c);
-        else if (c.el && c !== gesture?.card && !moving.has(c)) unmount(c);
+      if (!active.has(t)) {
+        active.add(t);
+        for (const c of t.cards) mount(c);
       }
     }
     if (tiles.size > Math.max(48, needed.size + 12)) {
@@ -201,7 +202,7 @@
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
     zoom = Math.min(width, height) <= 600 ? .84 : 1;
-    placeCamera(true);
+    placeCamera();
   }
 
   function raise(c) {
@@ -229,9 +230,9 @@
       home.cards.add(c);
       c.tile = home;
       trim(home);
+      if (!active.has(home)) unmount(c);
     }
-    if (!active.has(home)) unmount(c);
-    else paintCard(c);
+    paintCard(c);
   }
 
   function brush(c, now) {
@@ -256,11 +257,6 @@
   function scheduleFrame() {
     if (!frame && !document.hidden && !viewer.open && !editor.open) frame = requestAnimationFrame(animate);
   }
-  function requestCamera() {
-    cameraDirty = true;
-    scheduleFrame();
-  }
-
   function animate(now) {
     frame = 0;
     const dt = lastFrame ? Math.min((now-lastFrame)/1000,.045) : 1/60;
@@ -269,9 +265,8 @@
       camera.x += panVX*dt; camera.y += panVY*dt;
       const decay = Math.exp(-5.5*dt);
       panVX *= decay; panVY *= decay;
-      cameraDirty = true;
+      placeCamera();
     } else { panVX = panVY = 0; }
-    if (cameraDirty) placeCamera();
     const friction = Math.exp(-3.6*dt);
     for (const c of moving) {
       c.x += c.vx*dt; c.y += c.vy*dt; c.angle += c.spin*dt;
@@ -330,7 +325,6 @@
       street.setPointerCapture(event.pointerId);
       return;
     }
-    if (cameraDirty) placeCamera();
     const card = event.shiftKey ? null : byElement.get(document.elementFromPoint(x,y)?.closest(".paper"));
     panVX = panVY = 0;
     gesture = { id:event.pointerId, pointerType:event.pointerType, card, x, y, firstX:x, firstY:y, vx:0, vy:0,
@@ -370,7 +364,7 @@
       c.angle = g.angle+clamp(dx*.065-dy*.025,-17,17);
       c.lift = reduced.matches ? 0 : 13; c.vx = g.vx; c.vy = g.vy;
       brush(c,now); paintCard(c);
-    } else { camera.x = g.baseX-dx; camera.y = g.baseY-dy; requestCamera(); }
+    } else { camera.x = g.baseX-dx; camera.y = g.baseY-dy; placeCamera(); }
     g.x = x; g.y = y; g.time = now;
   }
   street.addEventListener("pointermove", move);
@@ -413,15 +407,12 @@
   });
   document.addEventListener("keydown", event => {
     if (event.key !== "Tab" || viewer.open || editor.open) return;
-    const changes = [];
     for (const el of papers.children) {
       const c = byElement.get(el);
       const x = width/2 + (c.x-camera.x)*zoom, y = height/2 + (c.y-camera.y)*zoom;
-      const tabIndex = x > 0 && x < width && y > 0 && y < height &&
+      el.tabIndex = x > 0 && x < width && y > 0 && y < height &&
         document.elementFromPoint(x,y)?.closest(".paper") === el ? 0 : -1;
-      if (el.tabIndex !== tabIndex) changes.push([el, tabIndex]);
     }
-    for (const [el, tabIndex] of changes) el.tabIndex = tabIndex;
   }, true);
 
   street.addEventListener("wheel", event => {
@@ -429,7 +420,7 @@
     event.preventDefault();
     const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1;
     camera.x += event.deltaX*units/zoom; camera.y += event.deltaY*units/zoom;
-    panVX = panVY = 0; requestCamera();
+    panVX = panVY = 0; placeCamera();
   }, {passive:false});
   street.addEventListener("keydown", event => {
     const deltas = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] };
@@ -438,7 +429,7 @@
     event.preventDefault();
     street.focus({preventScroll:true});
     camera.x += dir[0]*140/zoom; camera.y += dir[1]*140/zoom;
-    panVX = panVY = 0; requestCamera();
+    panVX = panVY = 0; placeCamera();
   });
 
   function suspend() {
