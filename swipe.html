@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eff0f3">
+  <title>CEO 명함</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="ceos.js" defer></script>
+  <script src="swipe.js" defer></script>
+</head>
+<body>
+  <main class="swipe" aria-label="CEO 가상 채용">
+    <div class="deck" role="group" aria-label="CEO 명함. 왼쪽으로 밀어 건너뛰거나 오른쪽으로 밀어 선택하세요.">
+      <div class="card"></div>
+      <div class="card"></div>
+      <div class="card"></div>
+    </div>
+    <div class="controls">
+      <button type="button" class="choice skip" data-direction="-1" aria-label="건너뛰기">
+        <span class="icon cross" aria-hidden="true"></span>
+      </button>
+      <span class="hint" aria-hidden="true"><span class="arrow">↔</span> swipe</span>
+      <button type="button" class="choice pick" data-direction="1" aria-label="선택하기">
+        <span class="icon tick" aria-hidden="true"></span>
+      </button>
+    </div>
+    <span id="result" class="sr-only" role="status"></span>
+  </main>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffdf09">
+  <title>사장님도 이렇게 열심히 사시는데</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="thumbs/jensen-huang-flyer.webp">
+  <link rel="stylesheet" href="street.css">
+  <link rel="stylesheet" href="font/black-han.css">
+  <link rel="stylesheet" href="composer.css">
+  <script defer src="../ceos.js"></script>
+  <script defer src="street.js"></script>
+  <script defer src="printing-plate.js"></script>
+  <script defer src="flyer-print.js"></script>
+  <script defer src="composer.js"></script>
+</head>
+<body>
+  <button id="new-flyer" class="neo-cap" type="button" aria-label="내 전단지 만들기" aria-haspopup="dialog"></button>
+  <main id="street" tabindex="0" aria-label="겹겹이 쌓인 CEO 전단지" aria-describedby="instructions">
+    <div id="papers"></div>
+    <p class="sr-only" id="instructions">전단지를 끌어 던지거나 눌러서 크게 보세요. 화면 이동은 두 손가락, 마우스 휠, Shift를 누른 채 드래그 또는 방향키로 할 수 있습니다. Tab으로 전단지를 골라 Enter로 엽니다.</p>
+  </main>
+  <dialog id="viewer" class="flyer-dialog" aria-labelledby="person" aria-describedby="details">
+    <h1 class="sr-only" id="person"></h1>
+    <p class="sr-only" id="details"></p>
+    <img id="portrait" alt="" draggable="false">
+  </dialog>
+  <dialog id="composer" class="flyer-dialog" aria-label="전단지 편집">
+    <button type="button" id="publish" class="neo-cap" aria-label="완료" autofocus></button>
+    <div id="sheet-window">
+      <div id="artboard">
+        <canvas id="stock" width="800" height="1040" aria-hidden="true"></canvas>
+        <button id="photo-slot" type="button" aria-label="전면 카메라로 사진 찍기">
+          <span class="camera-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <p class="editor-message" id="editor-message" role="status" hidden></p>
+  </dialog>
+  <dialog id="camera" class="neo-box" aria-label="정면 사진 촬영">
+    <div class="camera-preview"><video playsinline muted autoplay></video></div>
+    <button type="button" class="close-editor" aria-label="촬영 닫기">×</button>
+    <div class="camera-controls">
+      <p id="camera-message" role="status"></p>
+      <button id="shutter" type="button" aria-label="정면 사진 촬영" disabled></button>
+      <button type="button" id="device-photo" hidden>기기 카메라·사진 열기</button>
+      <input type="file" id="photo-file" accept="image/*" capture="user" hidden>
+    </div>
+  </dialog>
+</body>
+</html>

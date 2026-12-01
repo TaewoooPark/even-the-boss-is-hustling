@@ -1,0 +1,168 @@
+:root {
+  color-scheme: light;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #eff0f3;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+           max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+.swipe {
+  width: 320px;
+  max-width: 100%;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 48px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.deck {
+  --progress: 0;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 10 / 13;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.deck.dragging { cursor: grabbing; }
+
+.card {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, .95);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: -5px -6px 14px rgba(255, 255, 255, .82),
+              5px 8px 17px rgba(62, 73, 97, .12),
+              1px 2px 4px rgba(62, 73, 97, .06);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff200;
+}
+
+.card:not(:last-child) {
+  transform-origin: center bottom;
+  transform: translateY(calc((var(--depth) - var(--progress)) * 8px))
+             scale(calc(1 - (var(--depth) - var(--progress)) * .042));
+}
+
+.card:first-child { --depth: 2; }
+.card:nth-child(2) { --depth: 1; }
+.deck.moving .card:not(:last-child) { transition: transform 260ms ease-out; }
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(256px, 100%);
+}
+
+/* ImageGen prompt for assets/button-cap.webp:
+   Create a single blank round button cap for a minimalist neumorphic mobile interface.
+   Orthographic front view of a perfectly circular, low-profile, pearl-white satin ceramic disc.
+   Broad nearly flat blank face, fine rounded bevel at the rim, soft upper-left highlight and a cool light-gray lower-right edge.
+   Centered, filling 92% of the square frame. Isolated on transparent background. No symbol, marks, text, pedestal or cast shadow. */
+.choice {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  appearance: none;
+  border: 0;
+  border-radius: 50%;
+  background: #f3f4f6 url("assets/button-cap.webp") center / cover no-repeat;
+  box-shadow: -5px -5px 11px #fff, 4px 6px 11px rgba(69, 79, 105, .2);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+}
+
+.choice:focus-visible { outline: 2px solid #5d6e87; outline-offset: 5px; }
+
+@media (hover: hover) {
+  .choice:hover { transform: translateY(-2px); }
+}
+
+.choice:active, .choice.engaged {
+  transform: translateY(2px) scale(.96);
+  box-shadow: -1px -1px 4px white, 1px 2px 4px rgba(69, 79, 105, .17);
+}
+
+.icon { position: relative; display: block; }
+.icon::before, .icon::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  border-radius: 2px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .7);
+}
+
+.cross { width: 24px; height: 24px; color: #bf7978; }
+.cross::before, .cross::after { top: 10px; left: 0; width: 24px; height: 4px; }
+.cross::before { transform: rotate(45deg); }
+.cross::after { transform: rotate(-45deg); }
+.tick { width: 24px; height: 14px; color: #518d7f; transform: translateY(-2px) rotate(-45deg); }
+.tick::before { bottom: 0; left: 0; width: 4px; height: 13px; }
+.tick::after { bottom: 0; left: 0; width: 24px; height: 4px; }
+
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #67707e;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: .035em;
+  animation: breathe 2.6s ease-in-out infinite;
+}
+.arrow { font-size: 21px; line-height: 1; }
+.hint[hidden] { display: none; }
+@keyframes breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) and (max-height: 600px) {
+  .swipe { gap: 32px; }
+  .deck { width: min(100%, calc((100svh - 158px) / 1.3)); }
+  .choice { width: 56px; height: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint { animation: none; }
+  .choice, .deck.moving .card:not(:last-child) { transition: none; }
+}

@@ -1,0 +1,80 @@
+:root {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  color-scheme: dark;
+  background: #ffdf09 url("thumbs/jensen-huang-flyer.webp") center / 144px 187.2px repeat;
+}
+
+* { box-sizing: border-box; }
+.neo-box {
+  color-scheme: light;
+  color: #495869;
+  background: #eff0f3;
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 10px;
+  box-shadow: -5px -6px 14px rgba(255,255,255,.82),
+              5px 8px 17px rgba(62,73,97,.12), 1px 2px 4px rgba(62,73,97,.06);
+}
+.neo-box::backdrop, .flyer-dialog::backdrop { background: rgb(34 39 50 / 65%); }
+.neo-cap {
+  appearance: none; border: 0; border-radius: 50%; padding: 0;
+  background: #f3f4f6 url("../assets/button-cap.webp") center / cover no-repeat;
+  box-shadow: -5px -5px 11px #fff, 4px 6px 11px rgba(69,79,105,.2);
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+}
+.neo-cap:focus-visible { outline: 2px solid #5d6e87; outline-offset: 3px; }
+@media (hover: hover) { .neo-cap:enabled:hover { transform: translateY(-2px); } }
+.neo-cap:enabled:active {
+  transform: translateY(2px) scale(.96);
+  box-shadow: -1px -1px 4px white, 1px 2px 4px rgba(69,79,105,.17);
+}
+@media (prefers-reduced-motion: reduce) { .neo-cap { transition: none; } }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+#street {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+  isolation: isolate;
+}
+#street:focus { outline: none; }
+#street:focus-visible { outline: 2px solid #ffeb4b; outline-offset: -3px; }
+#street.dragging, #street.dragging .paper { cursor: grabbing; }
+#papers { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+.paper {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  appearance: none;
+  background: transparent center / 100% 100% no-repeat;
+  aspect-ratio: 10 / 13;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 1px 2px #100f0d91;
+}
+.paper.raised {
+  will-change: transform;
+  box-shadow: 2px 4px 4px #120c0829, 5px 12px 10px #100b0759;
+}
+.paper:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.flyer-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(420px, calc(100vw - 32px), calc((100dvh - 32px) / 1.3));
+  max-width: none; max-height: none;
+  margin: auto; padding: 0; border: 0;
+  background: transparent; overflow: visible; outline: none;
+}
+#portrait {
+  display: block; width: 100%; aspect-ratio: 10 / 13;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }

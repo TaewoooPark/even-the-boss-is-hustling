@@ -1,0 +1,83 @@
+#new-flyer {
+  position: fixed; z-index: 2;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: grid; place-items: center; width: 64px; height: 64px; color: #485e6b;
+}
+#new-flyer::before {
+  content: ""; width: 28px; height: 28px; background: currentColor;
+  clip-path: polygon(12px 0,16px 0,16px 12px,28px 12px,28px 16px,16px 16px,
+                     16px 28px,12px 28px,12px 16px,0 16px,0 12px,12px 12px);
+}
+#composer {
+  --action-space: 52px;
+  width: min(420px, calc(100vw - 32px), calc((var(--editor-height, 100dvh) - var(--action-space) - 32px) / 1.3));
+  bottom: auto; top: calc(var(--editor-center, 50%) + var(--action-space) / 2);
+  margin: 0 auto; transform: translateY(-50%);
+}
+.close-editor {
+  appearance: none; width: 40px; height: 40px; border: 0; background: transparent;
+  color: inherit; font: 300 29px/1 sans-serif; padding: 0; cursor: pointer;
+}
+#device-photo {
+  border: 0; border-radius: 6px; padding: 0 12px; min-height: 36px;
+  background: #ffdf18; color: #17170e; font-size: 13px; line-height: 1.2; font-family: inherit; font-weight: 750; cursor: pointer;
+}
+#publish {
+  position: absolute; right: 0; bottom: calc(100% + 8px);
+  width: 44px; height: 44px; color: #47796e;
+  box-shadow: 0 2px 6px #12131660;
+}
+#publish::after {
+  content: ""; position: absolute; left: 13px; top: 14px; width: 16px; height: 9px;
+  border: solid currentColor; border-width: 0 0 3px 3px; transform: rotate(-45deg);
+}
+#publish:disabled { opacity: .45; cursor: default; }
+#sheet-window { position: relative; overflow: hidden; width: 100%; aspect-ratio: 10 / 13; }
+#artboard {
+  position: absolute; inset: 0 auto auto 0; width: 800px; height: 1040px; transform-origin: 0 0; overflow: hidden;
+  background: #ffdf08; isolation: isolate; color-scheme: light;
+}
+#artboard canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ink-slot {
+  position: absolute; margin: 0; padding: 0; resize: none; border: 0; outline: 0; border-radius: 0;
+  background: transparent; color: transparent; -webkit-text-fill-color: transparent; caret-color: transparent;
+  font: 40px/1 FlyerInk, sans-serif; overflow: hidden; cursor: text; touch-action: manipulation;
+}
+.ink-slot:focus { outline: 2px dashed #bd287b; outline-offset: -2px; }
+.ink-slot::selection { background: transparent; }
+#photo-slot {
+  position: absolute; left: 9px; top: 498px; width: 245px; height: 311px; padding: 0;
+  display: grid; place-items: center; border: 0; background: transparent; color: #18150c;
+  cursor: pointer; touch-action: manipulation;
+}
+.camera-icon {
+  display: block; position: relative; width: 74px; height: 50px;
+  border: 6px solid currentColor; border-radius: 9px;
+}
+.camera-icon::before {
+  content: ""; position: absolute; top: -14px; left: 12px; width: 26px; height: 11px;
+  border-radius: 4px 4px 0 0; background: currentColor;
+}
+.camera-icon::after {
+  content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 21px; height: 21px; border: 5px solid currentColor; border-radius: 50%;
+}
+#photo-slot.has-photo .camera-icon { visibility: hidden; }
+#photo-slot:focus-visible { outline: 5px solid #ff117a; outline-offset: -6px; }
+.editor-message { position: absolute; bottom: 0; margin: 0; padding: 6px 8px; background: #191919; color: white; font-size: 12px; }
+#camera { width: min(340px, 92vw, 62dvh); max-height: 96dvh; overflow: hidden; padding: 7px; }
+.camera-preview { width: 100%; aspect-ratio: 261/366; background: #151513; }
+.camera-preview video { width: 100%; height: 100%; display: block; object-fit: cover; transform: scaleX(-1); }
+#camera .close-editor { position: absolute; left: 13px; top: 13px; border-radius: 50%; background: #131310aa; color: white; }
+.camera-controls {
+  position: absolute; bottom: 7px; left: 7px; right: 7px; display: grid; justify-items: center; gap: 8px; color: #fff;
+  padding: 20px 12px; background: linear-gradient(transparent,#111b); text-align: center;
+}
+#camera-message { margin: 0; font-size: 13px; line-height: 1.45; }
+#camera-message:empty { display: none; }
+#shutter { height: 56px; width: 56px; padding: 0; background: #fff; border: 4px solid #272620; outline: 2px solid #fff; border-radius: 50%; cursor: pointer; }
+#shutter:disabled { opacity: .45; }
+@media (max-height: 510px) and (min-aspect-ratio: 3/2) {
+  #camera { width: min(340px,51dvh); }
+}
