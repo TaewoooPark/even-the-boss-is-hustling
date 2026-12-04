@@ -16,6 +16,7 @@
   const moving = new Set();
   const byElement = new WeakMap();
   const camera = { x: 0, y: 0 };
+  const origin = { x: 0, y: 0 };
   const spacing = 90;
   const bottomSheets = new Map();
   let lastCells;
@@ -91,10 +92,10 @@
 
   function paintCard(c) {
     if (!c.el) return;
-    const x = (c.x - c.size / 2).toFixed(2);
-    const y = (c.y - c.size * .65 - c.lift * .42).toFixed(2);
+    const x = (width/2 + (c.x-origin.x)*zoom - c.size/2).toFixed(2);
+    const y = (height/2 + (c.y-origin.y-c.lift*.42)*zoom - c.size*.65).toFixed(2);
     const tilt = c.lift ? ' perspective(750px) rotateX(' + (c.lift * .18).toFixed(2) + 'deg) scale(' + (1 + c.lift / 850).toFixed(3) + ')' : '';
-    c.el.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + c.angle.toFixed(2) + 'deg)' + tilt;
+    c.el.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + c.angle.toFixed(2) + 'deg) scale(' + zoom + ')' + tilt;
   }
 
   function mount(c) {
@@ -171,16 +172,19 @@
   }
 
   function placeCamera() {
-    papers.style.transform = 'translate(' + (width/2 - camera.x*zoom) + 'px,' + (height/2 - camera.y*zoom) + 'px) scale(' + zoom + ')';
+    // Keep the layer close to the viewport. Between cell boundaries, pan the
+    // whole pile without repainting the transform of every individual flyer.
+    origin.x = Math.round(camera.x / spacing) * spacing;
+    origin.y = Math.round(camera.y / spacing) * spacing;
+    papers.style.left = (origin.x-camera.x)*zoom + "px";
+    papers.style.top = (origin.y-camera.y)*zoom + "px";
     coverView();
-    // Reconcile in cell-sized steps with room for the largest rotated poster.
-    const cellX = Math.round(camera.x / spacing) * spacing;
-    const cellY = Math.round(camera.y / spacing) * spacing;
     const dx = width / (2*zoom) + 220, dy = height / (2*zoom) + 220;
-    const bounds = [tileAt(cellX-dx-50), tileAt(cellX+dx+50), tileAt(cellY-dy-50), tileAt(cellY+dy+50)];
-    const range = [cellX, cellY, dx, dy].join("/");
+    const range = [origin.x, origin.y, width, height, zoom].join("/");
     if (range === lastRange) return;
     lastRange = range;
+    for (const el of papers.children) paintCard(byElement.get(el));
+    const bounds = [tileAt(origin.x-dx-50), tileAt(origin.x+dx+50), tileAt(origin.y-dy-50), tileAt(origin.y+dy+50)];
     const needed = new Set();
     for (let x = bounds[0]; x <= bounds[1]; x++) {
       for (let y = bounds[2]; y <= bounds[3]; y++) needed.add(tileFor(x, y));
@@ -194,7 +198,7 @@
       t.seen = performance.now();
       active.add(t);
       for (const c of t.cards) {
-        if (Math.abs(c.x-cellX) <= dx && Math.abs(c.y-cellY) <= dy) mount(c);
+        if (Math.abs(c.x-origin.x) <= dx && Math.abs(c.y-origin.y) <= dy) mount(c);
         else if (c.el && !moving.has(c) && gesture?.card !== c) unmount(c);
       }
     }
@@ -501,6 +505,6 @@
     else scheduleFrame();
   });
   window.addEventListener("blur", () => release(null,true));
-  window.addEventListener("resize", resize);
+  new ResizeObserver(resize).observe(street);
   resize();
 })();

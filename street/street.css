@@ -44,7 +44,7 @@ html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-
 #street:focus { outline: none; }
 #street:focus-visible { outline: 2px solid #ffeb4b; outline-offset: -3px; }
 #street.dragging, #street.dragging .paper { cursor: grabbing; }
-#papers { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+#papers { position: absolute; width: 100%; height: 100%; }
 .paper {
   display: block;
   position: absolute;
