@@ -7,6 +7,8 @@
   const editor = document.querySelector("#composer");
   const personal = [];
   const portrait = document.querySelector("#portrait");
+  const saveView = document.querySelector("#save-view");
+  const viewerMessage = document.querySelector("#viewer-message");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const tileSize = 800;
   const tiles = new Map();
@@ -25,6 +27,7 @@
 
   let width, height, zoom, lastRange, layer = 1000, gesture, inspected;
   let frame = 0, lastFrame = 0;
+  let cameraSlide = null;
   let panVX = 0, panVY = 0;
 
   function rngFor(x, y) {
@@ -170,9 +173,12 @@
   function placeCamera() {
     papers.style.transform = 'translate(' + (width/2 - camera.x*zoom) + 'px,' + (height/2 - camera.y*zoom) + 'px) scale(' + zoom + ')';
     coverView();
-    const dx = width / (2*zoom) + 165, dy = height / (2*zoom) + 165;
-    const bounds = [tileAt(camera.x-dx), tileAt(camera.x+dx), tileAt(camera.y-dy), tileAt(camera.y+dy)];
-    const range = bounds.join("/");
+    // Reconcile in cell-sized steps with room for the largest rotated poster.
+    const cellX = Math.round(camera.x / spacing) * spacing;
+    const cellY = Math.round(camera.y / spacing) * spacing;
+    const dx = width / (2*zoom) + 220, dy = height / (2*zoom) + 220;
+    const bounds = [tileAt(cellX-dx-50), tileAt(cellX+dx+50), tileAt(cellY-dy-50), tileAt(cellY+dy+50)];
+    const range = [cellX, cellY, dx, dy].join("/");
     if (range === lastRange) return;
     lastRange = range;
     const needed = new Set();
@@ -186,9 +192,10 @@
     }
     for (const t of needed) {
       t.seen = performance.now();
-      if (!active.has(t)) {
-        active.add(t);
-        for (const c of t.cards) mount(c);
+      active.add(t);
+      for (const c of t.cards) {
+        if (Math.abs(c.x-cellX) <= dx && Math.abs(c.y-cellY) <= dy) mount(c);
+        else if (c.el && !moving.has(c) && gesture?.card !== c) unmount(c);
       }
     }
     if (tiles.size > Math.max(48, needed.size + 12)) {
@@ -201,7 +208,8 @@
     const rect = street.getBoundingClientRect();
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
-    zoom = Math.min(width, height) <= 600 ? .84 : 1;
+    const shortSide = Math.min(width, height);
+    zoom = shortSide <= 600 ? clamp(shortSide / 305, 1, 1.5) : 1;
     placeCamera();
   }
 
@@ -261,7 +269,13 @@
     frame = 0;
     const dt = lastFrame ? Math.min((now-lastFrame)/1000,.045) : 1/60;
     lastFrame = now;
-    if (Math.hypot(panVX,panVY) > 10 && !gesture) {
+    if (cameraSlide) {
+      const {from, to, start} = cameraSlide;
+      const t = clamp((now-start)/320, 0, 1);
+      camera.x = to + (from-to) * (1-t)**3;
+      if (t === 1) cameraSlide = null;
+      placeCamera();
+    } else if (Math.hypot(panVX,panVY) > 10 && !gesture) {
       camera.x += panVX*dt; camera.y += panVY*dt;
       const decay = Math.exp(-5.5*dt);
       panVX *= decay; panVY *= decay;
@@ -275,7 +289,7 @@
       if (Math.hypot(c.vx,c.vy) < 4 && Math.abs(c.spin)<3) settle(c);
       else paintCard(c);
     }
-    if (moving.size || panVX || panVY) scheduleFrame();
+    if (cameraSlide || moving.size || panVX || panVY) scheduleFrame();
     else lastFrame = 0;
   }
 
@@ -284,11 +298,32 @@
     panVX = panVY = 0;
     if (frame) cancelAnimationFrame(frame);
     frame = lastFrame = 0;
+    cameraSlide = null;
+    viewerMessage.hidden = true;
     portrait.src = imagePath(c.person, true);
     document.querySelector("#person").textContent = c.person.name;
     document.querySelector("#details").textContent = [c.person.role, c.person.pitch, ...c.person.career].join(". ");
+    saveView.disabled = !(portrait.complete && portrait.naturalWidth);
     viewer.showModal();
   }
+  portrait.addEventListener("load", () => { saveView.disabled = false; });
+  saveView.addEventListener("click", async () => {
+    if (!inspected || saveView.disabled) return;
+    const person = inspected.person;
+    const canvas = document.createElement("canvas");
+    canvas.width = portrait.naturalWidth;
+    canvas.height = portrait.naturalHeight;
+    saveView.disabled = true;
+    try {
+      canvas.getContext("2d").drawImage(portrait, 0, 0);
+      await saveFlyer(canvas, person.name);
+    } catch {
+      viewerMessage.textContent = "사진을 저장하지 못했어요. 다시 시도해 주세요.";
+      viewerMessage.hidden = false;
+    } finally {
+      if (inspected?.person === person) saveView.disabled = false;
+    }
+  });
   for (const dialog of [viewer, editor]) {
     let beganOutside = false;
     function onBackdrop(event) {
@@ -312,6 +347,7 @@
 
   street.addEventListener("pointerdown", event => {
     if (event.button !== 0 || viewer.open) return;
+    cameraSlide = null;
     const {clientX: x, clientY: y} = event;
     if (gesture) {
       const g = gesture;
@@ -418,6 +454,7 @@
   street.addEventListener("wheel", event => {
     if (event.ctrlKey || gesture) return;
     event.preventDefault();
+    cameraSlide = null;
     const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1;
     camera.x += event.deltaX*units/zoom; camera.y += event.deltaY*units/zoom;
     panVX = panVY = 0; placeCamera();
@@ -427,12 +464,18 @@
     const dir = deltas[event.key];
     if (!dir || gesture) return;
     event.preventDefault();
+    cameraSlide = null;
     street.focus({preventScroll:true});
     camera.x += dir[0]*140/zoom; camera.y += dir[1]*140/zoom;
     panVX = panVY = 0; placeCamera();
   });
 
   function suspend() {
+    if (cameraSlide) {
+      camera.x = cameraSlide.to;
+      cameraSlide = null;
+      placeCamera();
+    }
     release(null,true);
     cancelAnimationFrame(frame);
     frame = lastFrame = 0; panVX = panVY = 0;
@@ -440,10 +483,18 @@
   document.addEventListener("flyer-editor-open", suspend);
   editor.addEventListener("close", scheduleFrame);
   document.addEventListener("personal-flyer", ({detail: person}) => {
+    const x = camera.x + (personal.length ? 262 : 0);
+    const home = tileFor(tileAt(x), tileAt(camera.y));
+    const card = makeCard(home, person, x, camera.y, 10, 203, ++layer);
     personal.push(person);
-    const home = tileFor(tileAt(camera.x),tileAt(camera.y));
-    const card = makeCard(home,person,camera.x,camera.y,-5,203,++layer);
-    mount(card); trim(home);
+    if (x !== camera.x && !reduced.matches) {
+      cameraSlide = {from: camera.x, to: x, start: performance.now()};
+    } else {
+      camera.x = x;
+      placeCamera();
+    }
+    mount(card);
+    trim(home);
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) suspend();

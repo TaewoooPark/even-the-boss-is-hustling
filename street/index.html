@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#ffdf09">
   <title>사장님도 이렇게 열심히 사시는데</title>
   <link rel="icon" href="data:,">
-  <link rel="preload" as="image" href="thumbs/jensen-huang-flyer.webp">
   <link rel="stylesheet" href="street.css">
   <link rel="stylesheet" href="font/black-han.css">
   <link rel="stylesheet" href="composer.css">
   <script defer src="../ceos.js"></script>
+  <script defer src="save-flyer.js"></script>
   <script defer src="street.js"></script>
   <script defer src="printing-plate.js"></script>
   <script defer src="flyer-print.js"></script>
@@ -25,10 +25,21 @@
   <dialog id="viewer" class="flyer-dialog" aria-labelledby="person" aria-describedby="details">
     <h1 class="sr-only" id="person"></h1>
     <p class="sr-only" id="details"></p>
+    <div class="flyer-actions">
+      <button type="button" id="save-view" class="neo-cap flyer-action save-action" aria-label="전단지 사진 저장" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+      </button>
+    </div>
+    <p class="editor-message" id="viewer-message" role="status" hidden></p>
     <img id="portrait" alt="" draggable="false">
   </dialog>
   <dialog id="composer" class="flyer-dialog" aria-label="전단지 편집">
-    <button type="button" id="publish" class="neo-cap" aria-label="완료" autofocus></button>
+    <div class="flyer-actions">
+      <button type="button" id="save-draft" class="neo-cap flyer-action save-action" aria-label="내 전단지 사진 저장" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+      </button>
+      <button type="button" id="publish" class="neo-cap flyer-action" aria-label="완료" autofocus></button>
+    </div>
     <div id="sheet-window">
       <div id="artboard">
         <canvas id="stock" width="800" height="1040" aria-hidden="true"></canvas>

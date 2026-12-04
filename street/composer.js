@@ -3,6 +3,7 @@
   const $ = id => document.getElementById(id);
   const editor=$("composer"), camera=$("camera"), paper=$("stock"), portraitButton=$("photo-slot");
   const board=$("artboard"), sheet=$("sheet-window"), publish=$("publish");
+  const saveDraft=$("save-draft");
   const video=camera.querySelector("video"), shutter=$("shutter"), file=$("photo-file");
   const options=$("photo-options"), preview=camera.querySelector(".camera-preview"), captureFile=$("capture-file");
   let deviceCapture=false;
@@ -69,7 +70,7 @@
     if (editor.open) return;
     document.dispatchEvent(new Event("flyer-editor-open"));
     editor.showModal(); fitViewport(); fitBoard();
-    try { await flyerPrint.ready; ready=true; repaint(); }
+    try { await flyerPrint.ready; ready=true; saveDraft.disabled=false; repaint(); }
     catch { message("전단지 양식을 불러오지 못했습니다. 페이지를 다시 열어 주세요."); }
   });
   editor.addEventListener("cancel",e=>{ if (working) e.preventDefault(); });
@@ -168,15 +169,27 @@
   // Remove prints saved by older versions. The current pile lives only in this document.
   try { window.indexedDB?.deleteDatabase("street-personal-flyers"); }
   catch { /* Some file and private contexts disable IndexedDB. */ }
+  function printCanvas(data) {
+    const canvas=Object.assign(document.createElement("canvas"),{width:800,height:1040});
+    flyerPrint.draw(canvas,data,faceImage,false);
+    return canvas;
+  }
+  saveDraft.addEventListener("click",async()=>{
+    if (!ready || working) return;
+    const data=values();
+    saveDraft.disabled=true;
+    try { await saveFlyer(printCanvas(data),data.name); }
+    catch { message("사진을 저장하지 못했어요. 다시 시도해 주세요."); }
+    finally { saveDraft.disabled=working; }
+  });
   publish.addEventListener("click",async()=>{
     if (working) return;
     const data=values();
     if (!faceImage && !Object.values(data).some(text=>text.trim())) { editor.close(); return; }
     if (!ready) return;
-    working=true; publish.disabled=true; editor.setAttribute("aria-busy","true");
-    const shot=Object.assign(document.createElement("canvas"),{width:800,height:1040});
+    working=true; saveDraft.disabled=true; publish.disabled=true; editor.setAttribute("aria-busy","true");
     try {
-      flyerPrint.draw(shot,data,faceImage,false);
+      const shot=printCanvas(data);
       const blob=await new Promise((resolve,reject)=>shot.toBlob(b=>b ? resolve(b) : reject(Error("encoding failed")),"image/webp",.95));
       const person={image:URL.createObjectURL(blob), name:data.name.trim() || "내 전단지",
         role:data.role.trim(), pitch:[data.lead,data.emphasis,data.hook,data.pitch].filter(Boolean).join(" "),
@@ -187,6 +200,6 @@
       portraitButton.setAttribute("aria-label","전단지 사진 추가");
       editor.close();
     } catch { message("전단지를 만들지 못했어요. 입력 내용은 그대로 있으니 다시 시도해 주세요."); }
-    finally { working=false; publish.disabled=false; editor.removeAttribute("aria-busy"); }
+    finally { working=false; saveDraft.disabled=false; publish.disabled=false; editor.removeAttribute("aria-busy"); }
   });
 })();

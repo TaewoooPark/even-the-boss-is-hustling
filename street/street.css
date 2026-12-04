@@ -1,7 +1,7 @@
 :root {
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
   color-scheme: dark;
-  background: #ffdf09 url("thumbs/jensen-huang-flyer.webp") center / 144px 187.2px repeat;
+  background: #ffdf09;
 }
 
 * { box-sizing: border-box; }
@@ -55,7 +55,7 @@ html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-
   border-radius: 0;
   padding: 0;
   appearance: none;
-  background: #ffdf09 url("thumbs/jensen-huang-flyer.webp") center / cover no-repeat;
+  background: #ffdf09;
   aspect-ratio: 10 / 13;
   cursor: grab;
   touch-action: none;
