@@ -70,6 +70,7 @@
     if (editor.open) return;
     document.dispatchEvent(new Event("flyer-editor-open"));
     editor.showModal(); fitViewport(); fitBoard();
+    window.trackFlyer?.("flyer_create_start", "editor");
     try { await flyerPrint.ready; ready=true; saveDraft.disabled=false; repaint(); }
     catch { message("전단지 양식을 불러오지 못했습니다. 페이지를 다시 열어 주세요."); }
   });
@@ -86,6 +87,7 @@
   }
   function usePhoto(img) {
     faceImage=img;
+    window.trackFlyer?.("flyer_photo_add", "editor");
     portraitButton.classList.add("has-photo");
     portraitButton.setAttribute("aria-label","전단지 사진 변경");
     message(); repaint();
@@ -178,8 +180,14 @@
     if (!ready || working) return;
     const data=values();
     saveDraft.disabled=true;
-    try { await saveFlyer(printCanvas(data),data.name); }
-    catch { message("사진을 저장하지 못했어요. 다시 시도해 주세요."); }
+    window.trackFlyer?.("flyer_save_click", "editor");
+    try {
+      const outcome=await saveFlyer(printCanvas(data),data.name);
+      window.trackFlyer?.(outcome, "editor");
+    } catch {
+      window.trackFlyer?.("flyer_save_error", "editor");
+      message("사진을 저장하지 못했어요. 다시 시도해 주세요.");
+    }
     finally { saveDraft.disabled=working; }
   });
   publish.addEventListener("click",async()=>{

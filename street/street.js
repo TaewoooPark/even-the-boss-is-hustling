@@ -309,19 +309,23 @@
     document.querySelector("#details").textContent = [c.person.role, c.person.pitch, ...c.person.career].join(". ");
     saveView.disabled = !(portrait.complete && portrait.naturalWidth);
     viewer.showModal();
+    window.trackFlyer?.("flyer_open", "viewer", c.person);
   }
   portrait.addEventListener("load", () => { saveView.disabled = false; });
   saveView.addEventListener("click", async () => {
     if (!inspected || saveView.disabled) return;
     const person = inspected.person;
+    window.trackFlyer?.("flyer_save_click", "viewer", person);
     const canvas = document.createElement("canvas");
     canvas.width = portrait.naturalWidth;
     canvas.height = portrait.naturalHeight;
     saveView.disabled = true;
     try {
       canvas.getContext("2d").drawImage(portrait, 0, 0);
-      await saveFlyer(canvas, person.name);
+      const outcome = await saveFlyer(canvas, person.name);
+      window.trackFlyer?.(outcome, "viewer", person);
     } catch {
+      window.trackFlyer?.("flyer_save_error", "viewer", person);
       viewerMessage.textContent = "사진을 저장하지 못했어요. 다시 시도해 주세요.";
       viewerMessage.hidden = false;
     } finally {
@@ -424,6 +428,7 @@
       c.el.classList.remove("raised");
       c.lift = 0;
       if (!g.dragged || cancelled || !inertia) settle(c);
+      if (!cancelled && g.dragged) window.trackFlyer?.("flyer_drag", "street", c.person);
       if (!cancelled && !g.dragged) inspect(c);
       else if (g.dragged && inertia) {
         c.vx = g.vx*inertia*.76; c.vy = g.vy*inertia*.76;
@@ -499,6 +504,7 @@
     }
     mount(card);
     trim(home);
+    window.trackFlyer?.("flyer_publish", "editor");
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) suspend();

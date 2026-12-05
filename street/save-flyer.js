@@ -10,9 +10,9 @@ async function saveFlyer(canvas, name) {
     if (navigator.canShare({files: [file]})) {
       try {
         await navigator.share({files: [file]});
-        return;
+        return "flyer_shared";
       } catch (error) {
-        if (error.name === "AbortError") return;
+        if (error.name === "AbortError") return "flyer_share_cancel";
       }
     }
   }
@@ -23,4 +23,5 @@ async function saveFlyer(canvas, name) {
   parent.append(link);
   link.click();
   link.remove();
+  return "flyer_download_start";
 }

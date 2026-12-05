@@ -68,6 +68,7 @@ async function finishMove(direction, dragDistance = 0) {
 
   if (dismiss) {
     const applicant = applicants[currentIndex];
+    window.trackFlyer?.(direction < 0 ? "flyer_skip" : "flyer_pick", "swipe", applicant);
     currentIndex = (currentIndex + 1) % applicants.length;
     card.setAttribute("aria-hidden", "true");
     deck.prepend(card);
