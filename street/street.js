@@ -3,6 +3,7 @@
 
   const street = document.querySelector("#street");
   const papers = document.querySelector("#papers");
+  const about = document.querySelector("#about");
   const viewer = document.querySelector("#viewer");
   const editor = document.querySelector("#composer");
   const personal = [];
@@ -267,7 +268,7 @@
   }
 
   function scheduleFrame() {
-    if (!frame && !document.hidden && !viewer.open && !editor.open) frame = requestAnimationFrame(animate);
+    if (!frame && !document.hidden && !viewer.open && !editor.open && !about.open) frame = requestAnimationFrame(animate);
   }
   function animate(now) {
     frame = 0;
@@ -332,7 +333,12 @@
       if (inspected?.person === person) saveView.disabled = false;
     }
   });
-  for (const dialog of [viewer, editor]) {
+  document.querySelector("#open-about").addEventListener("click", () => {
+    suspend();
+    about.showModal();
+  });
+  about.addEventListener("close", scheduleFrame);
+  for (const dialog of [viewer, editor, about]) {
     let beganOutside = false;
     function onBackdrop(event) {
       if (event.target !== dialog) return false;
@@ -451,7 +457,7 @@
     if (card) inspect(card);
   });
   document.addEventListener("keydown", event => {
-    if (event.key !== "Tab" || viewer.open || editor.open) return;
+    if (event.key !== "Tab" || viewer.open || editor.open || about.open) return;
     for (const el of papers.children) {
       const c = byElement.get(el);
       const x = width/2 + (c.x-camera.x)*zoom, y = height/2 + (c.y-camera.y)*zoom;

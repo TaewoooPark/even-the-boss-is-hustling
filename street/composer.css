@@ -89,3 +89,36 @@
 @media (max-height: 510px) and (min-aspect-ratio: 3/2) {
   #camera { width: min(340px,51dvh); }
 }
+
+#open-about {
+  position: fixed; z-index: 2;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  left: calc(16px + env(safe-area-inset-left, 0px));
+  width: 48px; height: 48px; color: #485e6b;
+  display: grid; place-items: center;
+  font: 700 28px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+}
+#about {
+  width: min(378px, calc(100vw - 36px)); max-height: calc(100dvh - 32px);
+  padding: 30px 26px 24px; text-align: left; overflow: auto;
+}
+#about .close-editor {
+  position: absolute; top: 4px; right: 4px; width: 44px; height: 44px;
+}
+#about-title {
+  margin: 0 0 20px; color: #263540;
+  font: 400 clamp(21px, 6.6vw, 26px)/1.2 FlyerInk, sans-serif;
+  letter-spacing: -.035em; word-break: keep-all;
+}
+#about-title:focus { outline: none; }
+#about .close-editor:focus-visible { outline: 2px solid #5d6e87; outline-offset: -4px; border-radius: 50%; }
+#about-title span { display: block; padding-right: 20px; }
+.about-author, .about-club { margin: 0; font-size: 14px; line-height: 1.5; }
+.about-author strong { color: #263540; }
+.about-club a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  color: inherit; font-weight: 600; text-decoration: none;
+}
+.about-club a:hover { text-decoration: underline; }
+.about-links { display: flex; gap: 12px; border-top: 1px solid #d9dde3; padding-top: 19px; }
+.about-links a { display: grid; place-items: center; width: 44px; height: 44px; }

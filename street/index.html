@@ -25,11 +25,35 @@
   </script>
 </head>
 <body>
+  <button id="open-about" class="neo-cap" type="button" aria-label="작품 소개" aria-haspopup="dialog" aria-controls="about">?</button>
   <button id="new-flyer" class="neo-cap" type="button" aria-label="내 전단지 만들기" aria-haspopup="dialog"></button>
   <main id="street" tabindex="0" aria-label="겹겹이 쌓인 CEO 전단지" aria-describedby="instructions">
     <div id="papers"></div>
     <p class="sr-only" id="instructions">전단지를 끌어 던지거나 눌러서 크게 보세요. 화면 이동은 두 손가락, 마우스 휠, Shift를 누른 채 드래그 또는 방향키로 할 수 있습니다. Tab으로 전단지를 골라 Enter로 엽니다.</p>
   </main>
+  <dialog id="about" class="neo-box" aria-labelledby="about-title" lang="en">
+    <form method="dialog">
+      <button class="close-editor" type="submit" lang="ko" aria-label="작품 소개 닫기">×</button>
+    </form>
+    <h1 id="about-title" lang="ko" tabindex="-1" autofocus><span>미친 채용 문턱,</span> 전단지라도 돌려야 합니까?</h1>
+    <p class="about-author">made by <strong>Taewoo Park</strong></p>
+    <p class="about-club">within the
+      <a href="https://www.instagram.com/softcodingclub/" target="_blank" rel="noopener noreferrer" aria-label="Soft Coding Club Instagram">
+        Soft Coding Club <img src="../assets/icons/instagram.svg" alt="" width="16" height="16">
+      </a>
+    </p>
+    <nav class="about-links" aria-label="Taewoo Park links">
+      <a class="neo-cap" href="https://instagram.com/t.wo0_x" target="_blank" rel="noopener noreferrer" aria-label="Taewoo Park Instagram">
+        <img src="../assets/icons/instagram.svg" alt="" width="21" height="21">
+      </a>
+      <a class="neo-cap" href="https://www.linkedin.com/in/taewooopark" target="_blank" rel="noopener noreferrer" aria-label="Taewoo Park LinkedIn">
+        <img src="../assets/icons/linkedin.svg" alt="" width="21" height="21">
+      </a>
+      <a class="neo-cap" href="https://taewoopark.com/" target="_blank" rel="noopener noreferrer" aria-label="Taewoo Park website">
+        <img src="../assets/icons/website.svg" alt="" width="21" height="21">
+      </a>
+    </nav>
+  </dialog>
   <dialog id="viewer" class="flyer-dialog" aria-labelledby="person" aria-describedby="details">
     <h1 class="sr-only" id="person"></h1>
     <p class="sr-only" id="details"></p>
